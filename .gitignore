@@ -1,0 +1,34 @@
+# Model weights
+*.pt
+*.pth
+*.onnx
+
+# Archives
+*.zip
+
+# Images
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.svg
+
+# Datasets (raw)
+yolo_dataset/images/
+yolo_dataset/labels_old/
+yolo_dataset/labels/
+runs/
+
+# Submission folder
+cv3_submit/
+
+# Python
+__pycache__/
+*.cache
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store

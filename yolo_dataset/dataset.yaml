@@ -1,0 +1,9 @@
+path: yolo_dataset
+train: images/train
+val: images/val
+
+nc: 3
+names:
+  0: Aquapro
+  1: Montecarlo
+  2: Smart
