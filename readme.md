@@ -92,6 +92,9 @@ Upload single or multiple images, switch between detection and segmentation mode
 streamlit run app_yolo.py
 ```
 
+## Dashboard Preview
+![Dashboard](assets/dashboard_preview.png)
+
 ### FastAPI Endpoint
 Programmatic inference via `POST /predict`.
 
