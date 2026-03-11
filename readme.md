@@ -1,291 +1,138 @@
-# 🧠 CNN Image Classification (From Scratch)
+# YOLOv8 Toilet Brand Detection & Instance Segmentation
+### Custom-annotated 3-class CV pipeline - detection + pixel-level segmentation, built and deployed end-to-end.
 
-This project implements an end-to-end Convolutional Neural Network (CNN) from scratch for object classification using two image datasets:
-
-- Seat Cover (2 classes)
-- Toilet (3 classes)
-
-The system focuses on correct preprocessing, aspect-ratio preserving resizing with padding, training with and without data augmentation, rigorous evaluation, and deployment through a GUI and API.
-
----
-
-## 📌 Objectives
-
-- Build a CNN from scratch (no transfer learning)
-- Preserve aspect ratio using padding
-- Train models with and without data augmentation
-- Compare performance between baseline and augmented models
-- Evaluate using standard classification metrics
-- Deploy model using GUI and API
+![Stack](https://img.shields.io/badge/Stack-YOLOv8%20%7C%20FastAPI%20%7C%20Streamlit-3776AB?style=flat&logo=python&logoColor=white)
+![mAP](https://img.shields.io/badge/mAP%400.5-0.995-brightgreen?style=flat)
+![Recall](https://img.shields.io/badge/Recall-1.000-brightgreen?style=flat)
+![Classes](https://img.shields.io/badge/Classes-3-orange?style=flat)
 
 ---
 
-## 📂 Datasets
+## What This Is
 
-Two datasets are used:
+A full computer vision pipeline for toilet brand detection and instance segmentation using YOLOv8. Custom dataset, custom annotations, two trained models, and full deployment via Streamlit and FastAPI.
 
-### Seat Cover Classes
-- Elongated  
-- Round  
-
-### Toilet Classes
-- Aquapro  
-- Montecarlo  
-- Smart  
+Three classes: **Aquapro, Montecarlo, Smart.**
 
 ---
 
-## 📁 Dataset Structure (Working Split)
+## Results
+
+### Detection Performance
+
+| Metric | Score |
+|--------|-------|
+| Precision | 0.978 |
+| Recall | **1.000** |
+| mAP@0.5 | **0.995** |
+| mAP@0.5:0.95 | 0.944 |
+
+### Per-Class Breakdown
+
+| Class | Precision | Recall | mAP@0.5 | mAP@0.5:0.95 |
+|-------|-----------|--------|---------|--------------|
+| Aquapro | 0.945 | 1.00 | 0.995 | 0.979 |
+| Montecarlo | 0.993 | 1.00 | 0.995 | 0.911 |
+| Smart | 0.998 | 1.00 | 0.995 | 0.943 |
+
+Recall of 1.0 across all three classes on a custom annotated dataset.
+
+---
+
+## Pipeline
 
 ```
-data/
-└── splits/
-├── Seat Cover/
-│ ├── train/
-│ │ ├── Elongated/
-│ │ └── Round/
-│ ├── val/
-│ │ ├── Elongated/
-│ │ └── Round/
-│ └── test/
-│ ├── Elongated/
-│ └── Round/
-│
-└── Toilets/
-├── train/
-│ ├── Aquapro/
-│ ├── Montecarlo/
-│ └── Smart/
-├── val/
-│ ├── Aquapro/
-│ ├── Montecarlo/
-│ └── Smart/
-└── test/
-├── Aquapro/
-├── Montecarlo/
-└── Smart/
-```
-
-
-Original raw datasets remain unchanged.  
-Train/Val/Test splits are created by copying images.
-
----
-
-## ⚙️ Environment
-
-- Python 3.10  
-- PyTorch  
-- torchvision  
-- scikit-learn  
-- matplotlib  
-- PIL  
-- Streamlit  
-- FastAPI  
-
-GPU acceleration supported (CUDA / Apple MPS).
-
----
-
-## 🖼️ Preprocessing
-
-Images have varying sizes and aspect ratios.  
-To prevent distortion:
-
-- Resize longest side to 224  
-- Pad remaining sides to form 224×224 image  
-- Normalize pixel values  
-
-Two pipelines:
-
-- Base Transform (no augmentation)  
-- Augmented Transform (flip, rotation, color jitter)
-
----
-
-## 🏗️ CNN Architecture (From Scratch)
-
-Architecture:
-
-```
-Input (3×224×224)
-→ Conv(32) → ReLU → MaxPool
-→ Conv(64) → ReLU → MaxPool
-→ Conv(128) → ReLU → MaxPool
-→ Flatten
-→ FC(256) → ReLU → Dropout
-→ Output Layer
-```
-
-
-- Seat Cover output: 2 neurons  
-- Toilet output: 3 neurons  
-
----
-
-## 🔁 Training Setup
-
-- Loss Function: CrossEntropyLoss  
-- Optimizer: Adam (lr = 0.001)  
-- Epochs: 10  
-- Batch Size: 32  
-
-Four models trained:
-
-- Seat Cover — No Augmentation  
-- Seat Cover — With Augmentation  
-- Toilet — No Augmentation  
-- Toilet — With Augmentation  
-
----
-
-## 📊 Evaluation
-
-Models are evaluated using:
-
-- Accuracy  
-- Precision  
-- Recall  
-- F1-score  
-- Confusion Matrix  
-
-Misclassified samples are visualized and saved for analysis.
-
----
-
-## 📈 Test Results Summary
-
-Seat Cover:
-- No Augmentation → Best Model  
-- Augmentation reduced performance
-
-Toilet:
-- No Augmentation → Best Model  
-- Achieved near-perfect performance
-
-Augmentation was less effective due to small dataset size and shape sensitivity.
-
----
-
-## 💾 Saved Trained Models
-
-- seat_no_aug_final.pth  
-- seat_aug_final.pth  
-- toilet_no_aug_final.pth  
-- toilet_aug_final.pth  
-
-Only the best-performing models are used for inference.
-
----
-
-## 🔍 Minimal Inference
-
-Single-image inference implemented to load saved models and predict class with confidence.
-
-Example:
-
-Prediction: Elongated  
-Confidence: 0.62  
-
----
-
-## 🖥️ Streamlit GUI
-
-A GUI is implemented using Streamlit for interactive inference.
-
-Features:
-- Dataset selector (Seat Cover / Toilet)
-- Image upload with preview
-- Predicted class label
-- Confidence percentage
-- Class probability bars
-- Display of test-set metrics (Accuracy, Precision, Recall, F1)
-
-Run:
-```
-streamlit run app.py
+Dataset Collection
+-> Annotation (LabelMe - polygon masks)
+-> Conversion to YOLO segmentation format
+-> Train / Val split
+-> YOLOv8 Training (Detection + Segmentation)
+-> Evaluation (mAP, PR curves, confusion matrix)
+-> Deployment (Streamlit GUI + FastAPI)
 ```
 
 ---
 
-## 🎥 GUI Demo (GIF)
+## Dataset
 
-The following demo GIFs demonstrate end-to-end inference using trained CNN models:
+242 annotated images across three toilet brands. Each image annotated in LabelMe with polygon masks, then converted to normalized YOLO segmentation format via a custom conversion script.
 
-- Seat Cover Demo: `demo_seatcover.gif`
-- Toilet Demo: `demo_toilet.gif`
-
-Each demo shows:
-- Image upload
-- Model prediction
-- Confidence score
-- Class probability distribution
+```
+yolo_dataset/
+├── images/
+│   ├── train/
+│   └── val/
+├── labels/
+│   ├── train/
+│   └── val/
+└── dataset.yaml
+```
 
 ---
 
-## 🌐 FastAPI
+## Models
 
-A REST API endpoint allows image upload and returns JSON prediction.
+Two YOLOv8n variants trained on the same dataset:
 
-Run:
-```
-uvicorn api:app --reload
-```
+| Model | Purpose | Epochs | Batch |
+|-------|---------|--------|-------|
+| YOLOv8n Detection | Bounding box + class | 50 | 8 |
+| YOLOv8n Segmentation | Pixel-level mask + class | 50 | 4 |
 
-
-
-Open:
-```
-http://127.0.0.1:8000/docs
-```
-
-The API uses the same trained models as the Streamlit interface.
+Both models saved to `models/` and used for inference.
 
 ---
 
-## ✅ Completed
+## Deployment
 
-- Dataset preparation  
-- Aspect ratio preserving preprocessing  
-- CNN from scratch  
-- Baseline training  
-- Augmented training  
-- Metrics & confusion matrices  
-- Misclassification analysis  
-- Best model selection  
-- Saved trained models  
-- Minimal inference  
-- Streamlit GUI  
-- FastAPI API  
-- GUI demo GIFs  
+### Streamlit Dashboard
+Upload single or multiple images, switch between detection and segmentation mode, adjust confidence threshold, view and download annotated results.
+
+```bash
+streamlit run app_yolo.py
+```
+
+### FastAPI Endpoint
+Programmatic inference via `POST /predict`.
+
+```bash
+uvicorn api_yolo:app --reload
+```
+
+Example response:
+```json
+{
+  "detections": [
+    {
+      "class_name": "Montecarlo",
+      "confidence": 0.97,
+      "x1": 120, "y1": 95,
+      "x2": 480, "y2": 410
+    }
+  ]
+}
+```
 
 ---
 
-## 👤 Author
+## Repo Structure
 
-Bhavya Pandya  
-Master’s Student – Artificial Intelligence  
+```
+cv-sprint-1/
+├── app_yolo.py
+├── api_yolo.py
+├── models/
+│   ├── yolov8n-toilet-3class-detect.pt
+│   └── yolov8n-toilet-3class-seg.pt
+├── yolo_dataset/
+├── runs/
+│   ├── detect/
+│   └── segment/
+├── data/raw/
+├── notebooks/
+└── requirements.txt
+```
 
-I reviewed standard practices for dataset splitting and made adjustments based on dataset size to ensure stable validation and test evaluation. Despite a reduced training proportion, the models demonstrate effective learning behavior, supported by decreasing training loss and strong validation performance.
+---
 
-
-labelme data/raw/Toilets
-labelme2yolo --json_dir labels/annotations --output_dir yolo_dataset toilet
-
-total images count with annotations
-find labels/annotations -name "*.json" | wc -l
-
-find labels/annotations -name "*.json" | wc -l
-find data/raw/Toilets -name "*.json" | wc -l
-
-labelme data/raw/Toilets 
-
-conda activate sprint2-cnn
-
-(sprint2-cnn) ompandya@Oms-MacBook-Air cv-sprint-1 % git log --oneline -1
-224f00a (HEAD -> main) Finish YOLO detection & segmentation notebook
-(sprint2-cnn) ompandya@Oms-MacBook-Air cv-sprint-1 % 
-
-(sprint2-cnn) ompandya@Oms-MacBook-Air cv-sprint-1 % git log --oneline -1
-5ba08cf (HEAD -> main) Last updated
-(sprint2-cnn) ompandya@Oms-MacBook-Air cv-sprint-1 % 
+**Bhavya Pandya** · [LinkedIn](https://www.linkedin.com/in/bhavya-91p/) · M.S. Data Analytics, LIU Brooklyn
